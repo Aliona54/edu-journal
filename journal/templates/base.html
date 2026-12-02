@@ -1,0 +1,45 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Электронный журнал{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'journal/css/styles.css' %}">
+</head>
+<body>
+    <nav>
+        <ul>
+            {% for item in menu %}
+                <li><a href="{% url item.url_name %}">{{ item.title }}</a></li>
+            {% endfor %}
+
+            {% if not user.is_authenticated %}
+                <li><a href="{% url 'register' %}">Регистрация</a></li>
+            {% endif %}
+
+            {% if user.is_staff %}
+                <li><a href="{% url 'attendance_add' %}">Отметить посещаемость</a></li>
+            {% endif %}
+
+            {% if user.is_authenticated %}
+                <li>
+                    <form method="post" action="{% url 'logout' %}" class="logout-form">
+                        {% csrf_token %}
+                        <button type="submit">Выйти ({{ user.username }})</button>
+                    </form>
+                </li>
+            {% else %}
+                <li><a href="{% url 'login' %}">Вход</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+
+    <main class="content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <p>Электронный журнал посещаемости, 2025</p>
+    </footer>
+</body>
+</html>
